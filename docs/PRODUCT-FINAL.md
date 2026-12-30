@@ -143,6 +143,8 @@ The local render boundary has also started in `packages/render-service`: request
 
 The Agent Surface foundation is now in `packages/agent-api`: health, detection, inspection and render queue operations are centralized there. An MCP adapter can be added without creating a second business-logic path.
 
+The MCP adapter now lives in `packages/mcp-adapter` and only translates tool calls to the Agent API. This keeps local business logic independent from the transport used by an AI client.
+
 ### Milestone C — Remotion parity
 
 - Remotion driver;

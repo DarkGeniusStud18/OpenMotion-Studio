@@ -50,6 +50,8 @@ The local Agent API foundation lives in [`packages/agent-api`](packages/agent-ap
 
 Start the local HTTP surface with `npm run agent:server`. It binds to `127.0.0.1:4317` and exposes `GET /health`, `GET /detect?project=...`, `GET /inspect?project=...&node=...`, and `GET|POST /renders`.
 
+The MCP-shaped adapter is in [`packages/mcp-adapter`](packages/mcp-adapter). List its tools with `npm run mcp:tools`; call one locally with `npm run mcp:tools -- openmotion_inspect '{"project":"scenes/openmotion-demo","node":"title"}'`.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.
