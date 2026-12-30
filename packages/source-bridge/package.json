@@ -1,0 +1,8 @@
+{
+  "name": "@openmotion/source-bridge",
+  "version": "0.1.0",
+  "description": "Safe, source-preserving property bridge for OpenMotion scenes.",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs" },
+  "license": "Apache-2.0"
+}

@@ -44,6 +44,8 @@ Composition inspection is available from the same boundary: `npm run inspect -- 
 
 Safe overrides are persisted separately from source code in `openmotion.overrides.json` (and locally in the Studio browser). Inspect the document with `npm run inspect:overrides`. This is the controlled bridge before any AST write support.
 
+The safe write path is available through `npm run override -- scenes/openmotion-demo title x 140`. It writes only the override document after validating the driver schema; original scene files remain untouched.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.
