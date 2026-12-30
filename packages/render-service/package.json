@@ -1,0 +1,8 @@
+{
+  "name": "@openmotion/render-service",
+  "version": "0.1.0",
+  "description": "Local render job contracts and queue for OpenMotion Studio.",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs" },
+  "license": "Apache-2.0"
+}

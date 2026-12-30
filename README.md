@@ -36,6 +36,8 @@ Not shipped yet: AST rewriting, audio graph, Remotion driver, MCP server, collab
 
 The first Core SDK slice is available in [`packages/core`](packages/core). It defines the public `MotionDriver` contract, driver registry, local project detection and validated scene/render job records. The Studio UI will consume this package as the HyperFrames and Remotion adapters are extracted from the demo implementation.
 
+The local Render Center foundation is in [`packages/render-service`](packages/render-service): it normalizes render requests, generates reproducible HyperFrames commands and tracks queue state. Actual browser rendering remains an explicit next integration because Chromium installation was intentionally skipped.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.
