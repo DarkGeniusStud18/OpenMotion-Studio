@@ -46,6 +46,8 @@ Safe overrides are persisted separately from source code in `openmotion.override
 
 The safe write path is available through `npm run override -- scenes/openmotion-demo title x 140`. It writes only the override document after validating the driver schema; original scene files remain untouched.
 
+The local Agent API foundation lives in [`packages/agent-api`](packages/agent-api). It exposes health, driver detection, composition inspection and render queue access; MCP will sit on top of this API rather than reimplementing those operations.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.

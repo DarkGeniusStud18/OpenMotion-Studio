@@ -141,6 +141,8 @@ Status: started. The first public package now lives at `packages/core`, with typ
 
 The local render boundary has also started in `packages/render-service`: requests, reproducible HyperFrames command arguments and an in-memory job lifecycle are defined without downloading or launching Chromium. Remotion parity is now represented by `packages/remotion-driver`, using an explicit `openmotion.remotion.json` manifest until composition introspection is implemented. `packages/drivers` composes both adapters into the default registry used by Project Home discovery.
 
+The Agent Surface foundation is now in `packages/agent-api`: health, detection, inspection and render queue operations are centralized there. An MCP adapter can be added without creating a second business-logic path.
+
 ### Milestone C — Remotion parity
 
 - Remotion driver;

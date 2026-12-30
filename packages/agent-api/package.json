@@ -1,0 +1,8 @@
+{
+  "name": "@openmotion/agent-api",
+  "version": "0.1.0",
+  "description": "Local agent-facing API over OpenMotion drivers and render jobs.",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs" },
+  "license": "Apache-2.0"
+}
