@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      :root { --ground: #11110f; --ink: #f4f1ea; --muted: #a9a69e; --accent: #ff5c35; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      body { color: var(--ink); font-family: Arial, sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 75% 30%, #ff5c3545 0%, #ff5c3500 38%), linear-gradient(135deg, #11110f 0%, #1d1b18 100%); }
+      .frame { position: absolute; inset: 64px; border: 1px solid #f4f1ea29; }
+      .eyebrow { position: absolute; left: 112px; top: 104px; color: var(--accent); font-size: 22px; letter-spacing: 6px; }
+      .title { position: absolute; left: 112px; top: 270px; width: 1200px; margin: 0; white-space: pre-line; font-size: 124px; line-height: .96; font-weight: 700; letter-spacing: -7px; }
+      .subtitle { margin-top: 46px; color: var(--muted); font-size: 28px; letter-spacing: 1px; }
+      .progress-track { position: absolute; left: 112px; right: 112px; bottom: 94px; height: 4px; transform-origin: left center; background: var(--accent); }
+      .timecode { position: absolute; right: 112px; bottom: 112px; color: var(--muted); font: 18px monospace; letter-spacing: 2px; }
+      .orb { position: absolute; right: 240px; top: 210px; width: 250px; height: 250px; border-radius: 50%; background: #ff5c35; filter: blur(50px); opacity: .24; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+      <div class="frame clip" id="scene" data-start="0" data-duration="10" data-track-index="0"></div>
+      <div class="orb clip" id="orb" data-start="0" data-duration="6" data-track-index="1"></div>
+      <div class="eyebrow clip" id="eyebrow" data-start="0" data-duration="3" data-track-index="2">STUDIO VIDEO</div>
+      <h1 class="title clip" id="title" data-start="0" data-duration="10" data-track-index="3">Make something
+unforgettable.</h1>
+      <div class="subtitle clip" id="subtitle" data-start="0" data-duration="10" data-track-index="4">Remotion × GSAP × HyperFrames</div>
+      <div class="progress-track clip" id="progress" data-start="0" data-duration="10" data-track-index="5"></div>
+      <div class="timecode clip" id="timecode" data-start="0" data-duration="10" data-track-index="5">00:00</div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({paused: true});
+      tl.fromTo('#scene', {opacity: 0, scale: .94}, {opacity: 1, scale: 1, duration: .8, ease: 'power3.out'}, 0);
+      tl.fromTo('#orb', {opacity: 0, scale: .7}, {opacity: .28, scale: 1, duration: 1.6, ease: 'power2.out'}, 0);
+      tl.fromTo('#eyebrow', {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: .5, ease: 'power3.out'}, .15);
+      tl.fromTo('#title', {opacity: 0, y: 50}, {opacity: 1, y: 0, duration: .9, ease: 'power3.out'}, .35);
+      tl.fromTo('#subtitle', {opacity: 0, y: 16}, {opacity: 1, y: 0, duration: .5, ease: 'power2.out'}, .95);
+      tl.fromTo('#progress', {opacity: 0}, {opacity: 1, duration: .3}, .2);
+      tl.fromTo('#progress', {scaleX: 0}, {scaleX: 1, duration: 10, ease: 'none'}, 0);
+      tl.fromTo('#timecode', {opacity: 0}, {opacity: 1, duration: .3}, .2);
+      window.__timelines.main = tl;
+      const inspect = (id = 'title') => {
+        const node = document.getElementById(id);
+        if (!node) return;
+        const rect = node.getBoundingClientRect();
+        parent.postMessage({type: 'OPENMOTION_INSPECT', payload: {id, tag: node.tagName.toLowerCase(), rect: {x: rect.x, y: rect.y, width: rect.width, height: rect.height}, opacity: getComputedStyle(node).opacity}}, '*');
+      };
+      const seek = (frame, fps) => { const time = frame / fps; tl.seek(time, false); document.getElementById('timecode').textContent = `00:${String(Math.floor(time)).padStart(2, '0')}`; inspect(window.__selectedLayer || 'title'); };
+      window.addEventListener('message', (event) => {
+        if (event.data?.type === 'OPENMOTION_SET_FRAME') seek(event.data.frame, event.data.fps || 30);
+        if (event.data?.type === 'OPENMOTION_SELECT') { window.__selectedLayer = event.data.id; inspect(event.data.id); }
+      });
+      parent.postMessage({type: 'OPENMOTION_SCENE_READY', payload: {id: 'main', fps: 30, durationInFrames: 300}}, '*');
+      seek(0, 30);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+
+const FPS = 30;
+const DURATION = 300;
+const SCENE_URL = '/openmotion-demo/index.html';
+const initialLayers = [
+  {id: 'scene', label: 'Scene / main', type: 'composition', color: '#ff5c35', start: 0, duration: DURATION},
+  {id: 'orb', label: 'Orb / hero-glow', type: 'shape', color: '#ff5c35', start: 0, duration: 180},
+  {id: 'eyebrow', label: 'Text / eyebrow', type: 'text', color: '#d7d4cc', start: 0, duration: 90},
+  {id: 'title', label: 'Text / title', type: 'text', color: '#f4f1ea', start: 12, duration: 180},
+  {id: 'subtitle', label: 'Text / subtitle', type: 'text', color: '#a9a69e', start: 50, duration: 220},
+  {id: 'progress', label: 'UI / progress-line', type: 'shape', color: '#f4f1ea', start: 0, duration: DURATION},
+];
+const formatTime = (frame) => `${String(Math.floor(frame / FPS / 60)).padStart(2, '0')}:${String(Math.floor(frame / FPS) % 60).padStart(2, '0')}:${String(frame % FPS).padStart(2, '0')}`;
+
+export const App = () => {
+  const sceneRef = useRef(null);
+  const [frame, setFrame] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [selectedLayer, setSelectedLayer] = useState('title');
+  const [sceneReady, setSceneReady] = useState(false);
+  const [inspected, setInspected] = useState(null);
+  const [notice, setNotice] = useState('Local driver ready');
+  const selected = useMemo(() => initialLayers.find((layer) => layer.id === selectedLayer) ?? initialLayers[0], [selectedLayer]);
+  const sendFrame = useCallback((nextFrame) => {
+    const safeFrame = Math.max(0, Math.min(DURATION - 1, Math.round(nextFrame)));
+    setFrame(safeFrame);
+    sceneRef.current?.contentWindow?.postMessage({type: 'OPENMOTION_SET_FRAME', frame: safeFrame, fps: FPS}, '*');
+  }, []);
+  useEffect(() => {
+    if (!playing) return undefined;
+    let animationFrame;
+    const startedAt = performance.now() - (frame / FPS) * 1000;
+    const tick = (now) => {
+      const next = Math.floor(((now - startedAt) / 1000) * FPS);
+      if (next >= DURATION) { setPlaying(false); sendFrame(0); return; }
+      sendFrame(next); animationFrame = requestAnimationFrame(tick);
+    };
+    animationFrame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [playing]);
+  useEffect(() => {
+    const onMessage = (event) => {
+      if (event.data?.type === 'OPENMOTION_SCENE_READY') { setSceneReady(true); setNotice('Scene connected · deterministic frame control active'); sendFrame(frame); }
+      if (event.data?.type === 'OPENMOTION_INSPECT') setInspected(event.data.payload);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [frame, sendFrame]);
+  const copyRenderCommand = async () => { await navigator.clipboard?.writeText('npm run render:hyperframes'); setNotice('Copied: npm run render:hyperframes'); };
+  const selectLayer = (id) => { setSelectedLayer(id); sceneRef.current?.contentWindow?.postMessage({type: 'OPENMOTION_SELECT', id}, '*'); };
+  return (
+    <main className="app-shell">
+      <header className="topbar"><div className="brand-lockup"><div className="brand-mark">O</div><div><div className="brand-name">OpenMotion</div><div className="brand-subtitle">local video studio</div></div></div><div className="project-path"><span className="status-dot" /> scenes / openmotion-demo / main</div><div className="top-actions"><span className="engine-chip">HTML / GSAP</span><button className="button button-dark" onClick={copyRenderCommand}>Export MP4</button></div></header>
+      <section className="workspace">
+        <aside className="left-panel panel"><div className="panel-heading"><span>SCENES</span><button className="icon-button">+</button></div><button className="scene-card active"><span className="scene-icon">◇</span><span><strong>main</strong><small>1920 × 1080 · 10s</small></span><span className="scene-menu">•••</span></button><div className="panel-heading timeline-heading"><span>LAYERS</span><span className="muted">{initialLayers.length}</span></div><div className="layer-list">{initialLayers.map((layer) => <button key={layer.id} className={`layer-row ${selectedLayer === layer.id ? 'selected' : ''}`} onClick={() => selectLayer(layer.id)}><span className="layer-color" style={{backgroundColor: layer.color}} /><span className="layer-type">{layer.type === 'text' ? 'T' : layer.type === 'shape' ? '◌' : '▧'}</span><span className="layer-name">{layer.label}</span><span className="layer-kebab">⋮</span></button>)}</div><div className="panel-footer"><span className="muted">DRIVER</span><span className="driver-name">HyperFrames</span><span className="driver-version">v0.10.82</span></div></aside>
+        <section className="canvas-area"><div className="canvas-toolbar"><div className="toolbar-group"><span className="eyebrow">VIEWPORT</span><button className="tool-button active">Fit</button><button className="tool-button">100%</button></div><div className="toolbar-group"><span className="safe-zone">SAFE ZONES</span><span className="toolbar-divider" /><span className="resolution">1920 × 1080</span></div></div><div className="canvas-wrap"><div className="canvas-frame"><iframe ref={sceneRef} title="OpenMotion scene preview" src={SCENE_URL} /><div className="canvas-corner top-left" /><div className="canvas-corner top-right" /><div className="canvas-corner bottom-left" /><div className="canvas-corner bottom-right" /></div></div><div className="transport"><div className="transport-left"><button className="transport-button" onClick={() => sendFrame(frame - 1)}>‹</button><button className="play-button" onClick={() => setPlaying((value) => !value)}>{playing ? 'Ⅱ' : '▶'}</button><button className="transport-button" onClick={() => sendFrame(frame + 1)}>›</button><span className="timecode">{formatTime(frame)} <span>/ 00:10:00</span></span></div><div className="transport-right"><span className={`connection ${sceneReady ? 'connected' : ''}`} />{sceneReady ? 'CONNECTED' : 'CONNECTING'}<span className="transport-divider" />30 FPS</div></div></section>
+        <aside className="right-panel panel"><div className="inspector-header"><span>INSPECTOR</span><span className="inspector-target">{selected.type}</span></div><div className="selected-title"><span className="selected-symbol">{selected.type === 'text' ? 'T' : '◌'}</span><div><strong>{selected.label}</strong><small>Selected layer</small></div></div><PropertySection title="TRANSFORM"><div className="property-grid"><Property label="X" value={selected.id === 'title' ? '112' : '0'} /><Property label="Y" value={selected.id === 'title' ? '270' : '0'} /><Property label="W" value={selected.id === 'title' ? '1200' : 'auto'} /><Property label="H" value={selected.id === 'title' ? '240' : 'auto'} /></div></PropertySection><PropertySection title="APPEARANCE"><Line label="Opacity" value="100%" /><Line label="Blend" value="Normal" /><Line label="Color" value={<span className="color-value"><i style={{background: selected.color}} />{selected.color}</span>} /></PropertySection><PropertySection title="TIMING"><Line label="Start" value={`${(selected.start / FPS).toFixed(2)}s`} /><Line label="Duration" value={`${(selected.duration / FPS).toFixed(2)}s`} /><div className="timing-bar"><i style={{left: `${(selected.start / DURATION) * 100}%`, width: `${(selected.duration / DURATION) * 100}%`}} /></div></PropertySection><PropertySection title="SOURCE"><code>scenes/openmotion-demo/index.html</code><button className="open-source" onClick={() => setNotice('Source is scenes/openmotion-demo/index.html')}>Open source ↗</button></PropertySection>{inspected && <div className="inspect-note">DOM synced · {inspected.id}</div>}</aside>
+      </section>
+      <section className="timeline-panel"><div className="timeline-toolbar"><div className="timeline-title"><span className="eyebrow">TIMELINE</span><strong>main</strong><span className="muted">10.00s</span></div><div className="timeline-actions"><span className="notice">{notice}</span><button className="tool-button">−</button><span>100%</span><button className="tool-button">+</button></div></div><div className="timeline-body"><div className="timeline-labels">{initialLayers.map((layer) => <div key={layer.id} className="timeline-label"><span style={{background: layer.color}} />{layer.label}</div>)}</div><div className="timeline-track-wrap" onClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); sendFrame(((event.clientX - rect.left) / rect.width) * DURATION); }}><div className="ruler">{[0, 2, 4, 6, 8, 10].map((second) => <span key={second} style={{left: `${(second / 10) * 100}%`}}>{String(second).padStart(2, '0')}s</span>)}</div><div className="track-grid">{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((tick) => <i key={tick} style={{left: `${tick * 10}%`}} />)}</div>{initialLayers.map((layer) => <div className="timeline-lane" key={layer.id}><button className={`clip ${selectedLayer === layer.id ? 'clip-active' : ''}`} onClick={(event) => { event.stopPropagation(); setSelectedLayer(layer.id); }} style={{left: `${(layer.start / DURATION) * 100}%`, width: `${(layer.duration / DURATION) * 100}%`, background: `${layer.color}22`, borderColor: layer.color}}>{layer.id === selectedLayer && <span>{layer.label}</span>}</button></div>)}<div className="playhead" style={{left: `${(frame / (DURATION - 1)) * 100}%`}}><span>{formatTime(frame)}</span></div></div></div></section>
+      <footer className="statusbar"><span>OPENMOTION STUDIO <b>MVP</b></span><span>Local-first · deterministic · code is source of truth</span><span>⌘ K commands</span></footer>
+    </main>
+  );
+};
+const PropertySection = ({title, children}) => <div className="property-section"><div className="property-heading">{title}<span>↗</span></div>{children}</div>;
+const Property = ({label, value}) => <div className="property"><span>{label}</span><strong>{value}</strong></div>;
+const Line = ({label, value}) => <div className="property-line"><span>{label}</span><strong>{value}</strong></div>;

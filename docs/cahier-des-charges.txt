@@ -1,0 +1,291 @@
+Cahier des charges — Projet « OpenMotion Studio » (nom de code)
+Éditeur visuel et environnement de rendu open source unifiant HyperFrames, GSAP et Remotion.
+
+1. Présentation et objectifs du projet
+
+
+1.1 Vision
+
+Concevoir un studio de création vidéo programmatique 100 % open source (licence Apache 2.0) capable de servir d'interface graphique unifiée (GUI) et d'environnement de prévisualisation pour des compositions basées sur les technologies web (HTML/CSS/GSAP via HyperFrames et React via Remotion).
+
+1.2 Problématique résolue
+
+• HyperFrames dispose d'un moteur de rendu open source performant, mais son studio graphique officiel est propriétaire.
+• Remotion possède un studio mature, mais sa licence commerciale limite son adoption gratuite par les agences et équipes de plus de 3 personnes.
+• Manque d'interopérabilité : aucun éditeur visuel libre ne permet aujourd'hui de manipuler une timeline GSAP, d'inspecter le DOM vidéo et de basculer d'un moteur à l'autre dans un même environnement.
+
+1.3 Cibles utilisateurs
+
+• Développeurs créatifs & Motion Designers souhaitant coder des vidéos avec un retour visuel immédiat.
+• Agents IA (Claude Code, Cursor, etc.) ayant besoin d'un environnement local standardisé pour générer, prévisualiser et corriger des scènes vidéo.
+• Agences et créateurs SaaS cherchant une brique vidéo libre et auto-hébergeable.
+
+2. Périmètre fonctionnel
+
+
+2.1 Gestion des projets et des moteurs (Adaptateurs)
+
+• Architecture par adaptateurs (Drivers) : le studio ne réinvente pas le rendu ; il pilote des moteurs externes via une interface standardisée :
+	• Driver HyperFrames (HTML / CSS / JS / GSAP).
+	• Driver Remotion (Compositions React / TSX, optionnel selon les dépendances installées par l'utilisateur).
+	• Driver Vanilla GSAP (pour n'importe quelle page web animée avec GSAP).
+• Explorateur de scènes : détection automatique des compositions/fichiers vidéo du dépôt local, gestion des résolutions (16:9, 9:16, 1:1, personnalisé) et du framerate (24, 30, 60 fps).
+
+2.2 Lecteur et Timeline interactive
+
+• Canvas de prévisualisation : affichage temps réel avec zoom, grille de sécurité (safe zones), règle et sélection directe d'éléments dans le DOM.
+• Scrubbing déterministe : contrôle image par image (frame-by-frame) synchronisé avec gsap.globalTimeline.seek() ou le contrôleur de frame Remotion.
+• Timeline multi-pistes : visualisation des timelines GSAP imbriquées, des calques DOM/composants et des pistes audio avec forme d'onde (waveform).
+• Hot-Reload instantané : mise à jour de la scène sans perte de la position courante de la tête de lecture (playhead) lors de la modification du code source.
+
+2.3 Inspecteur de propriétés et édition visuelle
+
+• Inspecteur bidirectionnel : modification visuelle des propriétés CSS/GSAP (position x/y, échelle, rotation, opacité, typographie, couleurs) avec réécriture propre dans le code source ou dans un fichier de configuration JSON associé.
+• Gestionnaire de variables (Props) : formulaire généré automatiquement à partir d'un schéma (ex. Zod ou JSON Schema) pour tester dynamiquement différents textes, images ou données.
+
+2.4 Pipeline de rendu et export
+
+• Export local : interface graphique pilotant la CLI HyperFrames, Remotion CLI ou un pipeline interne Playwright + FFmpeg.
+• Formats supportés : MP4 (H.264 / H.265), WebM (VP9 avec canal alpha transparent), GIF et séquence d'images PNG.
+• File d'attente de rendu : rendu par lots (batch rendering) à partir d'un fichier CSV/JSON de données.
+
+2.5 Intégration native pour Agents IA (MCP & CLI)
+
+• Serveur MCP (Model Context Protocol) intégré : permet à un agent IA de prendre des captures d'écran à une frame précise, de lire la hiérarchie de la timeline, de détecter les débordements de texte (overflow) et de lancer un rendu.
+• Mode Headless : exécutable en ligne de commande pour l'intégration continue (CI/CD) et les serveurs VPS/Docker.
+
+3. Architecture technique recommandée
+
+
+Couche	Technologie recommandée	Justification
+Application & CLI	Node.js (v22+) + TypeScript	Écosystème natif de HyperFrames, GSAP et Remotion ; installation simple via npx.
+Interface Studio (Frontend)	React 19 + Vite + Tailwind CSS	Rapidité de développement, large communauté de contributeurs open source.
+Gestion d'état	Zustand	Léger, idéal pour synchroniser la timeline, le playhead et l'inspecteur à 60 fps.
+Pont Moteur / Canvas	Iframe isolée + PostMessage / WebSocket	Isole le CSS/JS de la vidéo du CSS de l'interface du studio.
+Moteur de capture	Playwright + FFmpeg	Standard ouvert, déterministe et compatible avec les environnements Docker sans GPU.
+Structure du dépôt	Monorepo (pnpm workspaces + Turborepo)	Sépare proprement @studio/core, @studio/ui, @studio/driver-hyperframes, @studio/driver-remotion et @studio/mcp.
+
+3. Architecture technique recommandéeExporter vers Sheets
+
+4. Contraintes non fonctionnelles
+
+• Licence : Apache 2.0 pour l'ensemble du code du studio afin de garantir une adoption commerciale et communautaire sans friction (les licences tierces de GSAP ou Remotion restent sous la responsabilité de l'utilisateur selon les drivers activés).
+• Performance : latence de scrubbing inférieure à 50 ms sur des scènes standards (1080p) ; consommation mémoire maîtrisée lors des rendus longs.
+• Portabilité : compatibilité complète macOS, Linux et Windows (WSL2 et natif), plus une image Docker officielle prête pour le déploiement serveur.
+• Extensibilité : système de plugins permettant d'ajouter des effets, des polices Google Fonts ou des connecteurs de données externes.
+
+5. Feuille de route (Roadmap) en 4 phases
+
+
+Phase 1 — MVP : Noyau & Driver HyperFrames/GSAP (Semaines 1 à 4)
+
+• Initialisation du monorepo et de la CLI (npx openmotion-studio).
+• Lecteur vidéo avec contrôle de lecture, zoom et scrubbing image par image sur une timeline GSAP.
+• Hot-reload via WebSocket.
+• Export MP4 local via HyperFrames CLI / FFmpeg.
+
+Phase 2 — Timeline visuelle & Inspecteur (Semaines 5 à 8)
+
+• Affichage graphique des pistes GSAP et pistes audio (waveform).
+• Panneau de propriétés dynamiques (édition des props JSON/Zod en direct).
+• Sélection d'éléments au clic dans le canvas.
+
+Phase 3 — Driver Remotion & Intégration IA (Semaines 9 à 12)
+
+• Ajout de l'adaptateur optionnel pour charger des compositions Remotion existantes.
+• Publication du serveur MCP pour le pilotage par agents IA (inspection visuelle de frames).
+• Rendu par lots (batch rendering) via JSON/CSV.
+
+Phase 4 — Écosystème & Déploiement Cloud (Mois 4+)
+
+• Image Docker officielle pour le rendu distribué sur VPS/Cloud.
+• Galerie de templates open source prêts à l'emploi (vidéos SaaS, sous-titres dynamiques, graphiques animés).
+• Documentation complète et guide de contribution (CONTRIBUTING.md).
+
+6. Livrables attendus pour le lancement open source
+
+1. Dépôt GitHub structuré avec README clair, GIF de démonstration, licence Apache 2.0 et templates d'issues.
+2. Paquet NPM exécutable (npx ...) fonctionnant sans configuration complexe.
+3. 3 templates de démonstration (une pub produit HTML/GSAP, un format vertical 9:16 dynamique, une scène compatible Remotion).
+4. Image Docker documentée pour le rendu headless.
+Si tu veux passer à l'étape suivante, je peux te générer :
+L'arborescence complète du monorepo avec les fichiers de configuration (package.json, pnpm-workspace.yaml, tsconfig.json)Le protocole de communication (API) entre le Studio et les drivers HyperFrames/GSAPLe prompt d'amorçage prêt à coller dans Claude Code ou Cursor pour coder la Phase 1
+
+
+La structure de base est solide, mais pour en faire un véritable standard « hyper complet » prêt à rivaliser avec les studios propriétaires, il manque 6 briques techniques critiques.
+Le cahier des charges précédent couvre l'essentiel pour lancer une v1 fonctionnelle, mais un développeur ou un motion designer exigeant bloquera vite sur la gestion de l'audio, des polices, du déterminisme temporel ou de la réécriture du code source.
+Voici les 6 ajouts indispensables à intégrer au cahier des charges pour le rendre véritablement complet :
+
+1. Horloge virtuelle déterministe (Time Virtualization)
+
+En navigateur standard, requestAnimationFrame, setTimeout, les transitions CSS et les balises <video> tournent en temps réel. Si le rendu Playwright prend 200 ms pour capturer une frame, la vidéo exportée sera désynchronisée.
+• Exigence à ajouter : injecter un script de monkey-patching dans l'iframe de rendu qui surcharge Date.now(), performance.now(), requestAnimationFrame, gsap.ticker et HTMLMediaElement.currentTime afin que chaque frame N corresponde mathématiquement à t = N / fps.
+
+2. Moteur audio multi-pistes et mixage FFmpeg
+
+Piloter des animations visuelles est facile ; synchroniser de l'audio (voix-off IA, musique de fond avec ducking, effets sonores sur les keyframes) lors d'un rendu headless est complexe car Chrome headless ne capture pas proprement le flux Web Audio API image par image.
+• Exigence à ajouter : un registre audio déclaratif (pistes, offset temporel, trim, volume, fade-in/out) prévisualisé via Web Audio API dans le Studio, mais compilé en graphe de filtres FFmpeg (amix, adelay, volume) au moment de l'export final.
+
+3. Synchronisation AST bidirectionnelle (Code ↔ UI)
+
+Modifier une position ou une couleur à la souris dans l'inspecteur ne suffit pas : si le changement n'est pas écrit proprement dans le code, il disparaît au rechargement.
+• Exigence à ajouter : intégrer un parseur AST (comme Babel, ts-morph ou PostCSS) capable de lire et réécrire chirurgicalement les valeurs dans les fichiers .tsx, .js ou .css de l'utilisateur sans casser son formatage ni ses commentaires.
+
+4. Gestionnaire d'assets, typographies et sécurité CORS
+
+Les vidéos programmatiques échouent souvent au rendu à cause de polices Google Fonts chargées trop tard ou d'images externes bloquées.
+• Exigence à ajouter :
+	• Attente systématique de document.fonts.ready et du chargement complet des balises <img>/<video> avant chaque capture de frame.
+	• Serveur local d'assets avec proxy CORS intégré et mise en cache locale des polices/médias distants.
+
+5. Outils de Motion Design avancés
+
+Pour séduire les créateurs au-delà des simples développeurs :
+• Éditeur de courbes d'accélération (Easing / Bézier Curve Editor) : visualiser et éditer graphiquement les courbes CustomEase de GSAP ou cubic-bezier.
+• Système de sous-titres dynamiques (SRT / VTT / Whisper JSON) : composant natif pour importer une transcription mot-à-mot et appliquer des styles d'animation karaoké en un clic.
+• Bibliothèque de composants et transitions : transitions de scènes prêtes à l'emploi (fondu, glissement, masque SVG) compatibles entre HyperFrames et Remotion.
+
+6. Architecture de rendu distribué (Worker & File d'attente)
+
+Sur des vidéos longues (4K, 60 fps, 5 minutes), un seul processus navigateur sature la RAM.
+• Exigence à ajouter : découpage automatique de la vidéo en segments (chunks de 100 frames) rendus en parallèle par plusieurs instances Playwright via une file d'attente (BullMQ / SQLite local), puis assemblés sans ré-encodage par FFmpeg concat.
+
+Synthèse des sections à ajouter au document initial
+
+
+Section	Contenu ajouté	Impact produit
+2.6 Moteur Audio	Mixage multi-pistes + compilation graphe FFmpeg	Permet de produire de vraies vidéos finies (avec voix et musique) sans logiciel externe.
+2.7 Édition AST	Réécriture propre du code source depuis l'UI	Évite l'effet « outil jouet » et garantit un vrai workflow code-first + visual.
+3.2 Déterminisme	Horloge virtuelle + attente fonts.ready / médias	Garantit zéro décalage image/son et zéro artefact lors des exports.
+3.3 Rendu parallèle	Découpage par chunks + assemblage FFmpeg	Divise par 4 à 8 le temps de rendu sur machine multi-cœurs ou serveur.
+
+Synthèse des sections à ajouter au document initialExporter vers Sheets
+Veux-tu que je fusionne le cahier des charges initial et ces 6 briques avancées dans un document unique structuré (prêt à devenir le SPEC.md ou ARCHITECTURE.md de ton dépôt GitHub), ou préfères-tu qu'on détaille d'abord l'architecture technique d'une brique précise (ex. l'horloge virtuelle ou le serveur MCP) ?
+
+
+Voici la version unifiée, complète et prête à l'emploi du cahier des charges technique (SPEC.md), intégrant la vision produit, l'architecture multi-moteurs (HyperFrames, GSAP, Remotion) et les 6 briques d'ingénierie avancées.
+
+Cahier des Charges Technique — OpenMotion Studio (SPEC.md)
+
+Version : 1.0 (Architecture complète)
+Licence cible : Apache 2.0
+Positionnement : Éditeur visuel, environnement de prévisualisation déterministe et moteur d'orchestration open source unifiant HyperFrames, GSAP et Remotion.
+
+1. Vision et objectifs stratégiques
+
+
+1.1 Objectif principal
+
+Fournir un studio graphique (GUI) et une CLI 100 % open source permettant de concevoir, prévisualiser, éditer visuellement et exporter des vidéos programmatiques écrites en HTML/CSS/GSAP ou en React, sans dépendance à une interface propriétaire.
+
+1.2 Proposition de valeur
+
+• Neutralité moteur (Architecture par Drivers) : pilotage unifié d'HyperFrames (HTML/GSAP), de Remotion (React, optionnel selon la licence choisie par l'utilisateur) et de scènes GSAP autonomes.
+• Déterminisme absolu : rendu image par image garanti sans dérive temporelle ni artefact de chargement.
+• Workflow hybride Code ↔ Visuel : toute modification effectuée dans l'interface graphique est réécrite proprement dans le code source via l'AST.
+• AI-First (MCP natif) : exposition complète du studio aux agents IA (Claude Code, Cursor, Codex) pour la génération, l'inspection visuelle et la correction automatique.
+
+2. Spécifications fonctionnelles détaillées
+
+
+2.1 Gestionnaire de projets et adaptateurs (Drivers)
+
+• Détection automatique : scan du répertoire courant (hyperframes.config.*, remotion.config.* ou index.html avec GSAP) pour charger automatiquement le bon driver.
+• Interface Driver standardisée (IMotionDriver) :
+	• init() : montage de la scène dans le sandbox.
+	• getMetadata() : récupération de la durée, du framerate (fps), des dimensions (width, height) et du schéma de variables (props).
+	• seek(frame: number) : positionnement déterministe à l'image exacte.
+	• getTimelineTree() : extraction de la hiérarchie des animations et calques.
+	• updateProps(props: Record<string, unknown>) : injection de données dynamiques à chaud.
+
+2.2 Canvas de prévisualisation et Timeline interactive
+
+• Viewport Studio : zoom fluide (10 % à 400 %), déplacement (pan), affichage des grilles de sécurité (Safe Zones TikTok/Reels/YouTube), règles et guides magnétiques.
+• Sélection directe sur le Canvas : survol et clic sur n'importe quel élément DOM pour afficher sa bounding box, ses marges et ouvrir ses propriétés dans l'inspecteur.
+• Timeline multi-pistes :
+	• Affichage hiérarchique des timelines GSAP imbriquées et des composants.
+	• Manipulation directe des clips et keyframes (déplacement, redimensionnement, découpe).
+	• Affichage des formes d'onde (waveforms) pour chaque piste audio.
+• Hot-Reload sans perte d'état : rechargement instantané via WebSocket lors de la sauvegarde d'un fichier source en conservant la frame courante du playhead et le niveau de zoom.
+
+2.3 Synchronisation AST bidirectionnelle (Code ↔ UI)
+
+• Inspecteur de propriétés : édition en direct des transformations (x, y, scale, rotation, opacity), de la typographie, des couleurs et du layout.
+• Éditeur de courbes d'accélération (Easing) : éditeur visuel de courbes de Bézier cubiques générant directement la syntaxe CustomEase (GSAP) ou Easing.bezier (Remotion).
+• Réécriture chirurgicale du code : utilisation de Babel / ts-morph (pour JS/TS/TSX) et PostCSS (pour CSS) afin de mettre à jour uniquement les nœuds modifiés dans les fichiers sources tout en préservant l'indentation, le style et les commentaires du développeur.
+
+2.4 Moteur audio multi-pistes et sous-titres
+
+• Registre audio déclaratif : gestion de pistes multiples (voix-off, musique, SFX) avec points d'entrée (startFrame), découpe (trimStart, trimEnd), volume, fondu (fadeIn, fadeOut) et auto-ducking (baisse automatique de la musique lorsque la voix-off est active).
+• Prévisualisation vs Export :
+	• Dans le Studio : lecture synchronisée via Web Audio API.
+	• À l'export : compilation automatique des pistes en un graphe de filtres FFmpeg (adelay, atrim, volume, sidechaincompress, amix) pour un mixage sans perte.
+• Système de sous-titres dynamiques : import natif de fichiers .srt, .vtt ou JSON Whisper (horodatage mot-à-mot) avec modèles d'animation karaoké prêts à l'emploi.
+
+2.5 Gestionnaire d'assets et typographies
+
+• Barrière de synchronisation pré-capture : avant chaque capture d'image, le moteur attend obligatoirement :
+	1. La résolution de document.fonts.ready.
+	2. Le décodage complet des images (img.decode()).
+	3. Le positionnement exact (seeked) de toutes les balises <video> intégrées.
+• Proxy d'assets local : serveur HTTP interne mettant en cache les polices Google Fonts et médias distants pour éviter les erreurs CORS et garantir le rendu hors-ligne.
+
+2.6 Pipeline de rendu local et distribué
+
+• Formats d'export : MP4 (H.264 / H.265), WebM (VP9 avec transparence alpha), ProRes 4444 (export professionnel), GIF animé et séquence PNG.
+• Rendu parallèle par segments (Chunked Rendering) :
+	• Découpage automatique de la composition en segments (ex. 100 frames par worker).
+	• Exécution parallèle sur plusieurs instances Playwright headless selon le nombre de cœurs CPU disponibles.
+	• Assemblage final sans ré-encodage via ffmpeg -f concat.
+• Batch Rendering (Rendu par lots) : génération automatisée de centaines de variantes vidéo à partir d'un fichier CSV, JSON ou d'une API REST.
+
+2.7 Intégration native pour Agents IA (Serveur MCP)
+
+Le studio embarque un serveur Model Context Protocol (MCP) exposant les outils suivants aux agents IA :
+• studio_get_project_info : retourne la structure des scènes, les variables et la durée.
+• studio_render_frame(frame, format) : capture une image haute résolution à la frame demandée pour permettre à l'agent de vérifier visuellement le rendu (détection de chevauchements ou débordements de texte).
+• studio_inspect_dom(frame) : retourne les boîtes englobantes (bounding boxes) et styles calculés des éléments visibles.
+• studio_trigger_export(preset) : lance un rendu vidéo complet en arrière-plan.
+
+3. Architecture technique et stack logicielle
+
+
+3.1 Architecture globale
+
+Afficher le code
+Télécharger le diagramme au format SVG
+
+3.2 Horloge virtuelle déterministe (Time Virtualization)
+
+Pour éliminer toute désynchronisation lors des rendus lourds, un script d'injection (@openmotion/time-virtualizer) remplace dans le contexte de rendu :
+• Date.now() et performance.now() par un compteur piloté par le moteur (frame * (1000 / fps)).
+• requestAnimationFrame par une file d'attente déclenchée manuellement à chaque avancée de frame.
+• gsap.ticker.lagSmoothing(0) et synchronisation explicite de gsap.globalTimeline.time(frame / fps).
+• Synchronisation forcée des éléments <video> HTML5 via video.currentTime = localTime.
+
+3.3 Structure du Monorepo (pnpm + Turborepo)
+
+Afficher le code
+Télécharger le diagramme au format SVG
+
+4. Contraintes techniques et qualité
+
+• Performance UI : scrubbing fluide à 60 fps dans l'éditeur grâce à un throttling intelligent des messages RPC et au rendu matériel GPU dans le navigateur.
+• Compatibilité OS : fonctionnement identique sous macOS (Apple Silicon & Intel), Linux et Windows (natif et WSL2).
+• Zéro configuration initiale : lancement via npx openmotion-studio détectant automatiquement les binaires FFmpeg/Chromium ou proposant leur téléchargement automatique.
+• Tests automatisés : suite de tests de régression visuelle (comparaison pixel-à-pixel de frames rendues via Playwright) exécutée sur chaque Pull Request.
+
+5. Feuille de route (Roadmap)
+
+
+Phase	Objectifs clés	Livrables principaux
+Phase 1 : Noyau & Déterminisme (Semaines 1–4)	Horloge virtuelle, lecteur vidéo, scrubbing image par image, hot-reload et export MP4 simple.	CLI npx, @openmotion/core, @openmotion/driver-hyperframes, export MP4 via FFmpeg.
+Phase 2 : Éditeur Visuel & AST (Semaines 5–8)	Timeline multi-pistes, sélection directe sur le canvas, éditeur de courbes Bézier et réécriture AST.	Interface Studio complète, synchronisation Code ↔ UI, éditeur de props Zod/JSON.
+Phase 3 : Audio, Sous-titres & Rendu Parallèle (Semaines 9–12)	Mixage multi-pistes FFmpeg, sous-titres karaoké, rendu distribué par chunks et batch CSV/JSON.	@openmotion/audio-engine, moteur de rendu parallèle, templates 9:16 et 16:9.
+Phase 4 : Driver Remotion, MCP & Cloud (Mois 4+)	Support des scènes React/Remotion, serveur MCP pour agents IA, image Docker officielle.	@openmotion/driver-remotion, @openmotion/mcp-server, documentation et guide contributeurs.
+
+5. Feuille de route (Roadmap)Exporter vers Sheets
+Souhaites-tu maintenant que je génère :
+• Les commandes d'initialisation et la structure exacte des fichiers (package.json, pnpm-workspace.yaml, turbo.json) pour démarrer le dépôt immédiatement ?
+• Le code complet du cœur technique (@openmotion/time-virtualizer + l'interface IMotionDriver) ?
+• Le prompt d'ingénierie prêt à coller dans Claude Code ou Cursor pour générer toute la Phase 1 automatiquement ?

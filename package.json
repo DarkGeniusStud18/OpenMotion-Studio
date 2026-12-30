@@ -1,0 +1,33 @@
+{
+  "name": "studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Top-tier video studio powered by Remotion, GSAP and HyperFrames.",
+  "main": "src/index.jsx",
+  "scripts": {
+    "studio": "vite --config studio/vite.config.mjs",
+    "preview": "npm run studio",
+    "studio:build": "vite build --config studio/vite.config.mjs",
+    "remotion:studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx StudioIntro out/studio-intro.mp4",
+    "still": "remotion still src/index.jsx StudioIntro out/studio-intro.png",
+    "render:kit": "bash claude-animation-skills/kit/setup.sh",
+    "check:hyperframes": "node_modules/.bin/hyperframes check scenes/openmotion-demo",
+    "render:hyperframes": "node_modules/.bin/hyperframes render scenes/openmotion-demo"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@remotion/cli": "4.0.552",
+    "@vitejs/plugin-react": "6.4.0",
+    "concurrently": "10.1.0",
+    "gsap": "3.15.1",
+    "hyperframes": "0.10.82",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.552",
+    "vite": "8.4.6",
+    "zustand": "5.1.1"
+  }
+}
