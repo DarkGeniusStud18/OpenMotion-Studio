@@ -1,4 +1,5 @@
 import {resolve} from 'node:path';
+import {URL} from 'node:url';
 import {createDefaultRegistry} from '../../drivers/src/index.mjs';
 import {RenderQueue} from '../../render-service/src/index.mjs';
 
@@ -24,4 +25,35 @@ export function createAgentApi({root = process.cwd(), queue = new RenderQueue()}
     getRender(id) { return queue.get(id); },
     listRenders() { return queue.list(); },
   };
+}
+
+export function createAgentHttpHandler(api = createAgentApi()) {
+  return async (request, response) => {
+    try {
+      const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+      const result = await routeRequest(api, request.method ?? 'GET', url, request);
+      response.writeHead(result.status, {'content-type': 'application/json; charset=utf-8'});
+      response.end(JSON.stringify(result.body));
+    } catch (error) {
+      response.writeHead(error.statusCode ?? 500, {'content-type': 'application/json; charset=utf-8'});
+      response.end(JSON.stringify({error: error.message}));
+    }
+  };
+}
+
+async function routeRequest(api, method, url, request) {
+  if (method === 'GET' && url.pathname === '/health') return {status: 200, body: await api.health()};
+  if (method === 'GET' && url.pathname === '/detect') return {status: 200, body: await api.detect(url.searchParams.get('project') ?? '.')};
+  if (method === 'GET' && url.pathname === '/inspect') return {status: 200, body: await api.inspect(url.searchParams.get('project') ?? '.', url.searchParams.get('node') ?? undefined)};
+  if (method === 'GET' && url.pathname === '/renders') return {status: 200, body: {renders: api.listRenders()}};
+  if (method === 'POST' && url.pathname === '/renders') return {status: 201, body: api.enqueueRender(await readBody(request))};
+  const error = new Error('Route not found');
+  error.statusCode = 404;
+  throw error;
+}
+
+async function readBody(request) {
+  let raw = '';
+  for await (const chunk of request) raw += chunk;
+  return raw ? JSON.parse(raw) : {};
 }

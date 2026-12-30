@@ -48,6 +48,8 @@ The safe write path is available through `npm run override -- scenes/openmotion-
 
 The local Agent API foundation lives in [`packages/agent-api`](packages/agent-api). It exposes health, driver detection, composition inspection and render queue access; MCP will sit on top of this API rather than reimplementing those operations.
 
+Start the local HTTP surface with `npm run agent:server`. It binds to `127.0.0.1:4317` and exposes `GET /health`, `GET /detect?project=...`, `GET /inspect?project=...&node=...`, and `GET|POST /renders`.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.
