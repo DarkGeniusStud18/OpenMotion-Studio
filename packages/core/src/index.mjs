@@ -69,6 +69,20 @@ export function applySafePropsPatch(current, schema, patch) {
   return Object.freeze({ ...current, ...patch });
 }
 
+export function createOverridesDocument(input = {}) {
+  return Object.freeze({
+    version: 1,
+    projectId: input.projectId ?? null,
+    updatedAt: input.updatedAt ?? new Date().toISOString(),
+    layers: Object.fromEntries(Object.entries(input.layers ?? {}).map(([id, props]) => [id, { ...props }])),
+  });
+}
+
+export function mergeSceneOverrides(scene, document) {
+  if (!document || document.version !== 1) return scene;
+  return { ...scene, layers: scene.layers.map((layer) => ({ ...layer, props: { ...(layer.props ?? {}), ...(document.layers?.[layer.id] ?? {}) } })) };
+}
+
 export async function detectProject(projectPath) {
   const root = resolve(projectPath);
   const packageJson = await readJsonIfPresent(join(root, 'package.json'));

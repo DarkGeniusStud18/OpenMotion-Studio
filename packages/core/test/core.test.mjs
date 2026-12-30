@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { DriverRegistry, MotionDriver, applySafePropsPatch, createRenderJob, createSceneMetadata, detectProject } from '../src/index.mjs';
+import { DriverRegistry, MotionDriver, applySafePropsPatch, createOverridesDocument, createRenderJob, createSceneMetadata, detectProject, mergeSceneOverrides } from '../src/index.mjs';
 
 test('detectProject identifies HyperFrames from its config', async () => {
   const root = await mkdtemp(join(tmpdir(), 'openmotion-hyperframes-'));
@@ -43,4 +43,12 @@ test('safe props patches only allow typed schema properties', () => {
   assert.deepEqual(applySafePropsPatch({ x: 10, label: 'Title' }, schema, { x: 112 }), { x: 112, label: 'Title' });
   assert.throws(() => applySafePropsPatch({ x: 10 }, schema, { y: 20 }), /not editable/);
   assert.throws(() => applySafePropsPatch({ x: 10 }, schema, { x: -1 }), /Invalid numeric/);
+});
+
+test('overrides merge into a scene without replacing source metadata', () => {
+  const scene = createSceneMetadata({ id: 'scene', name: 'Scene', width: 1920, height: 1080, fps: 30, durationInFrames: 300, driver: 'hyperframes', layers: [{ id: 'title', name: 'Title', props: { x: 10 } }] });
+  const document = createOverridesDocument({ projectId: 'scene', layers: { title: { x: 112, opacity: 0.8 } } });
+  const merged = mergeSceneOverrides(scene, document);
+  assert.deepEqual(merged.layers[0].props, { x: 112, opacity: 0.8 });
+  assert.equal(merged.layers[0].name, 'Title');
 });

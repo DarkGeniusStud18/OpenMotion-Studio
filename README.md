@@ -42,6 +42,8 @@ Built-in drivers are composed by [`packages/drivers`](packages/drivers). You can
 
 Composition inspection is available from the same boundary: `npm run inspect -- scenes/openmotion-demo title`. It returns the normalized project, selected layer, timing and source file without launching a browser.
 
+Safe overrides are persisted separately from source code in `openmotion.overrides.json` (and locally in the Studio browser). Inspect the document with `npm run inspect:overrides`. This is the controlled bridge before any AST write support.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.

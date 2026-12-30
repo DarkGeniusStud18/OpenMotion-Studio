@@ -9,4 +9,6 @@ export class DriverRegistry { register(driver: MotionDriver): this; get(id: Driv
 export function createRenderJob(input?: Partial<RenderJob>): RenderJob;
 export function createSceneMetadata(input: SceneMetadata): Readonly<SceneMetadata>;
 export function applySafePropsPatch(current: Record<string, unknown>, schema: PropsSchema, patch: Record<string, unknown>): Readonly<Record<string, unknown>>;
+export function createOverridesDocument(input?: { projectId?: string; updatedAt?: string; layers?: Record<string, Record<string, unknown>> }): Readonly<{ version: 1; projectId: string | null; updatedAt: string; layers: Record<string, Record<string, unknown>> }>;
+export function mergeSceneOverrides(scene: SceneMetadata, document: { version: 1; layers?: Record<string, Record<string, unknown>> }): SceneMetadata;
 export function detectProject(projectPath: string): Promise<{ path: string; name: string; drivers: string[]; package: Record<string, unknown> | null }>;

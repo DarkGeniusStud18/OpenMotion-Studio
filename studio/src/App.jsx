@@ -36,7 +36,12 @@ export const App = () => {
         setFps(manifest.fps);
         setDuration(manifest.durationInFrames);
         setSceneMeta({width: manifest.width, height: manifest.height, name: manifest.name});
-        setLayers(manifest.layers.map((layer) => ({...layer, label: layer.name, start: layer.startFrame ?? 0, duration: layer.durationInFrames ?? manifest.durationInFrames, props: layer.props ?? {}, color: layer.type === 'text' ? '#d7d4cc' : '#ff5c35'})));
+        const applyManifest = (overrides) => {
+          const saved = JSON.parse(window.localStorage.getItem('openmotion-overrides:openmotion-demo') ?? '{}');
+          const merged = {...(overrides?.layers ?? {}), ...(saved.layers ?? {})};
+          setLayers(manifest.layers.map((layer) => ({...layer, label: layer.name, start: layer.startFrame ?? 0, duration: layer.durationInFrames ?? manifest.durationInFrames, props: {...(layer.props ?? {}), ...(merged[layer.id] ?? {})}, color: layer.type === 'text' ? '#d7d4cc' : '#ff5c35'})));
+        };
+        fetch('/openmotion-demo/openmotion.overrides.json').then((response) => response.ok ? response.json() : null).then(applyManifest).catch(() => applyManifest(null));
         setNotice('Scene manifest loaded · driver metadata active');
       })
       .catch(() => setNotice('Manifest unavailable · using local fallback metadata'));
@@ -76,6 +81,8 @@ export const App = () => {
     const value = Number(rawValue);
     if (!Number.isFinite(value) || value < 0) return;
     setLayers((current) => current.map((layer) => layer.id === selected.id ? {...layer, props: {...layer.props, [key]: value}} : layer));
+    const saved = JSON.parse(window.localStorage.getItem('openmotion-overrides:openmotion-demo') ?? '{}');
+    window.localStorage.setItem('openmotion-overrides:openmotion-demo', JSON.stringify({version: 1, projectId: 'openmotion-demo', updatedAt: new Date().toISOString(), layers: {...(saved.layers ?? {}), [selected.id]: {...(saved.layers?.[selected.id] ?? {}), [key]: value}}}));
     setNotice(`Preview override · ${key} = ${value}`);
   };
   return (
