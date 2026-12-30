@@ -21,6 +21,16 @@ export function createRenderRequest(input = {}) {
   });
 }
 
+export function createBatchManifest(input = {}) {
+  if (!Array.isArray(input.jobs) || input.jobs.length === 0) throw new TypeError('A batch manifest needs at least one job');
+  return Object.freeze({version: 1, id: input.id ?? `batch-${Date.now()}`, jobs: input.jobs.map((job) => createRenderRequest(job))});
+}
+
+export function expandBatch(manifest) {
+  if (!manifest || manifest.version !== 1) throw new TypeError('Unsupported batch manifest version');
+  return manifest.jobs.map((job) => ({...job}));
+}
+
 export function buildHyperFramesCommand(request) {
   const args = ['node_modules/.bin/hyperframes', 'render', request.scenePath];
   if (request.output) args.push('--output', request.output);

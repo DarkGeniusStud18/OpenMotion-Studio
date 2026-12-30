@@ -52,6 +52,8 @@ Start the local HTTP surface with `npm run agent:server`. It binds to `127.0.0.1
 
 Frame captures are exposed as `POST /captures` and as the `openmotion_capture_frame` MCP tool. They currently return a planned capture descriptor; actual browser capture remains disabled until Chromium is installed.
 
+Media workflows are defined in [`packages/media-registry`](packages/media-registry) for local audio, video, image, font and caption assets. The Render Center also supports deterministic batch manifests for multi-format exports.
+
 The MCP-shaped adapter is in [`packages/mcp-adapter`](packages/mcp-adapter). List its tools with `npm run mcp:tools`; call one locally with `npm run mcp:tools -- openmotion_inspect '{"project":"scenes/openmotion-demo","node":"title"}'`.
 
 ## Quick start

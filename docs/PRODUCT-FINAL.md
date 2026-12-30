@@ -145,6 +145,8 @@ The Agent Surface foundation is now in `packages/agent-api`: health, detection, 
 
 The MCP adapter now lives in `packages/mcp-adapter` and only translates tool calls to the Agent API. This keeps local business logic independent from the transport used by an AI client.
 
+Media and batch foundations are now present: `packages/media-registry` normalizes local assets and SRT captions, while `packages/render-service` can create and expand versioned batch manifests.
+
 ### Milestone C — Remotion parity
 
 - Remotion driver;

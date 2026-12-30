@@ -1,0 +1,8 @@
+{
+  "name": "@openmotion/media-registry",
+  "version": "0.1.0",
+  "description": "Local media and caption contracts for OpenMotion Studio.",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs" },
+  "license": "Apache-2.0"
+}
