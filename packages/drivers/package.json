@@ -1,0 +1,8 @@
+{
+  "name": "@openmotion/drivers",
+  "version": "0.1.0",
+  "description": "Built-in driver registry for OpenMotion Studio.",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs" },
+  "license": "Apache-2.0"
+}

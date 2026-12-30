@@ -38,6 +38,8 @@ The first Core SDK slice is available in [`packages/core`](packages/core). It de
 
 The local Render Center foundation is in [`packages/render-service`](packages/render-service): it normalizes render requests, generates reproducible HyperFrames commands and tracks queue state. Actual browser rendering remains an explicit next integration because Chromium installation was intentionally skipped.
 
+Built-in drivers are composed by [`packages/drivers`](packages/drivers). You can inspect a local project with `npm run detect -- scenes/openmotion-demo` or `npm run detect -- .`.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.
