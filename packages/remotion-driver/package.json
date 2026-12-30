@@ -1,0 +1,9 @@
+{
+  "name": "@openmotion/remotion-driver",
+  "version": "0.1.0",
+  "description": "Remotion composition adapter for OpenMotion Studio.",
+  "type": "module",
+  "exports": { ".": "./src/index.mjs" },
+  "license": "Apache-2.0",
+  "dependencies": { "@openmotion/core": "file:../core" }
+}

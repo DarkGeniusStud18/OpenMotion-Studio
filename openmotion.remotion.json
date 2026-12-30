@@ -1,0 +1,15 @@
+{
+  "id": "StudioIntro",
+  "name": "Studio Intro",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 300,
+  "layers": [
+    { "id": "background", "name": "Composition / background", "type": "composition", "startFrame": 0, "durationInFrames": 300 },
+    { "id": "eyebrow", "name": "Text / eyebrow", "type": "text", "startFrame": 0, "durationInFrames": 300 },
+    { "id": "title", "name": "Text / title", "type": "text", "startFrame": 0, "durationInFrames": 300 },
+    { "id": "subtitle", "name": "Text / subtitle", "type": "text", "startFrame": 0, "durationInFrames": 300 },
+    { "id": "progress", "name": "UI / progress-line", "type": "shape", "startFrame": 0, "durationInFrames": 300 }
+  ]
+}

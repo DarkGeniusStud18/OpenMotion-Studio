@@ -34,7 +34,7 @@ Not shipped yet: AST rewriting, audio graph, Remotion driver, MCP server, collab
 
 ## Product foundation
 
-The first Core SDK slice is available in [`packages/core`](packages/core). It defines the public `MotionDriver` contract, driver registry, local project detection and validated scene/render job records. The Studio UI will consume this package as the HyperFrames and Remotion adapters are extracted from the demo implementation.
+The first Core SDK slice is available in [`packages/core`](packages/core). It defines the public `MotionDriver` contract, driver registry, local project detection and validated scene/render job records. The HyperFrames adapter is in [`packages/hyperframes-driver`](packages/hyperframes-driver), and the Remotion adapter is in [`packages/remotion-driver`](packages/remotion-driver).
 
 The local Render Center foundation is in [`packages/render-service`](packages/render-service): it normalizes render requests, generates reproducible HyperFrames commands and tracks queue state. Actual browser rendering remains an explicit next integration because Chromium installation was intentionally skipped.
 
