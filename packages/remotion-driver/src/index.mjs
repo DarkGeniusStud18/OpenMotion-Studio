@@ -29,7 +29,7 @@ export class RemotionDriver extends MotionDriver {
   async inspect(nodeId) {
     const scene = await this.load(this.projectPath ?? '.');
     const layer = nodeId ? scene.layers.find((item) => item.id === nodeId) : null;
-    return { driver: this.id, nodeId: nodeId ?? null, layer: layer ?? null, layers: nodeId ? undefined : scene.layers, source: `${this.projectPath}/src/Root.jsx`, inspectedAt: new Date().toISOString() };
+    return { driver: this.id, nodeId: nodeId ?? null, layer: layer ?? null, layers: nodeId ? undefined : scene.layers, source: `${this.projectPath}/src/Root.jsx`, editableProps: {x: {type: 'number', min: 0, max: scene.width}, y: {type: 'number', min: 0, max: scene.height}, width: {type: 'number', min: 1, max: scene.width}, height: {type: 'number', min: 1, max: scene.height}, opacity: {type: 'number', min: 0, max: 1}}, inspectedAt: new Date().toISOString() };
   }
 
   async capture(frame, options = {}) {

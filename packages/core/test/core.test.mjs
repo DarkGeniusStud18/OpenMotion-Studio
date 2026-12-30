@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { DriverRegistry, MotionDriver, createRenderJob, createSceneMetadata, detectProject } from '../src/index.mjs';
+import { DriverRegistry, MotionDriver, applySafePropsPatch, createRenderJob, createSceneMetadata, detectProject } from '../src/index.mjs';
 
 test('detectProject identifies HyperFrames from its config', async () => {
   const root = await mkdtemp(join(tmpdir(), 'openmotion-hyperframes-'));
@@ -36,4 +36,11 @@ test('contracts normalize jobs and validate scene metadata', () => {
   const scene = createSceneMetadata({ id: 'scene', name: 'Scene', width: 1920, height: 1080, fps: 30, durationInFrames: 300, driver: 'hyperframes', layers: [] });
   assert.equal(scene.durationInFrames, 300);
   assert.throws(() => createSceneMetadata({ id: 'bad' }), /missing: name/);
+});
+
+test('safe props patches only allow typed schema properties', () => {
+  const schema = { x: { type: 'number', min: 0, max: 1920 }, label: { type: 'string' } };
+  assert.deepEqual(applySafePropsPatch({ x: 10, label: 'Title' }, schema, { x: 112 }), { x: 112, label: 'Title' });
+  assert.throws(() => applySafePropsPatch({ x: 10 }, schema, { y: 20 }), /not editable/);
+  assert.throws(() => applySafePropsPatch({ x: 10 }, schema, { x: -1 }), /Invalid numeric/);
 });

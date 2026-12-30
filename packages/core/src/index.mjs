@@ -55,6 +55,20 @@ export function createSceneMetadata(input) {
   return Object.freeze({ ...input, layers: [...input.layers] });
 }
 
+export function applySafePropsPatch(current, schema, patch) {
+  if (!schema || typeof schema !== 'object') throw new TypeError('A props schema is required');
+  for (const [key, value] of Object.entries(patch ?? {})) {
+    const rule = schema[key];
+    if (!rule) throw new Error(`Property is not editable: ${key}`);
+    if (rule.type === 'number' && (!Number.isFinite(value) || (rule.min !== undefined && value < rule.min) || (rule.max !== undefined && value > rule.max))) {
+      throw new TypeError(`Invalid numeric property: ${key}`);
+    }
+    if (rule.type === 'string' && typeof value !== 'string') throw new TypeError(`Invalid string property: ${key}`);
+    if (rule.type === 'boolean' && typeof value !== 'boolean') throw new TypeError(`Invalid boolean property: ${key}`);
+  }
+  return Object.freeze({ ...current, ...patch });
+}
+
 export async function detectProject(projectPath) {
   const root = resolve(projectPath);
   const packageJson = await readJsonIfPresent(join(root, 'package.json'));

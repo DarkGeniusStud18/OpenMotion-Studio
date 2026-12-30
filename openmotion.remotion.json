@@ -8,7 +8,7 @@
   "layers": [
     { "id": "background", "name": "Composition / background", "type": "composition", "startFrame": 0, "durationInFrames": 300 },
     { "id": "eyebrow", "name": "Text / eyebrow", "type": "text", "startFrame": 0, "durationInFrames": 300 },
-    { "id": "title", "name": "Text / title", "type": "text", "startFrame": 0, "durationInFrames": 300 },
+    { "id": "title", "name": "Text / title", "type": "text", "startFrame": 0, "durationInFrames": 300, "props": { "x": 112, "y": 270, "width": 1200, "height": 240, "opacity": 1 } },
     { "id": "subtitle", "name": "Text / subtitle", "type": "text", "startFrame": 0, "durationInFrames": 300 },
     { "id": "progress", "name": "UI / progress-line", "type": "shape", "startFrame": 0, "durationInFrames": 300 }
   ]
