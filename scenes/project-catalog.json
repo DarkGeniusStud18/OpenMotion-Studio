@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-30T09:05:50.891Z",
+  "projects": [
+    {
+      "id": "openmotion-demo",
+      "name": "OpenMotion Demo",
+      "path": "scenes/openmotion-demo",
+      "driver": "hyperframes",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationInFrames": 300,
+      "layers": 6
+    },
+    {
+      "id": "StudioIntro",
+      "name": "Studio Intro",
+      "path": ".",
+      "driver": "remotion",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationInFrames": 300,
+      "layers": 5
+    }
+  ]
+}
