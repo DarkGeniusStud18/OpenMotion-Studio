@@ -54,6 +54,8 @@ Frame captures are exposed as `POST /captures` and as the `openmotion_capture_fr
 
 Media workflows are defined in [`packages/media-registry`](packages/media-registry) for local audio, video, image, font and caption assets. The Render Center also supports deterministic batch manifests for multi-format exports.
 
+The Render Center runner uses `dryRun: true` by default and never invokes a shell. Real execution is an explicit opt-in once the required browser/runtime is installed.
+
 The MCP-shaped adapter is in [`packages/mcp-adapter`](packages/mcp-adapter). List its tools with `npm run mcp:tools`; call one locally with `npm run mcp:tools -- openmotion_inspect '{"project":"scenes/openmotion-demo","node":"title"}'`.
 
 ## Quick start

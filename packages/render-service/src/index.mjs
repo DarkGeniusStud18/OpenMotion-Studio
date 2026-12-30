@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import {spawn} from 'node:child_process';
 
 const STATUSES = ['queued', 'running', 'complete', 'failed', 'cancelled'];
 
@@ -39,6 +40,24 @@ export function buildHyperFramesCommand(request) {
   return { executable: args.shift(), args, display: [args[0], ...args.slice(1).map(quoteArg)].join(' ') };
 }
 
+export async function executeRender(request, {cwd = process.cwd(), dryRun = true} = {}) {
+  const command = request.driver === 'hyperframes' ? buildHyperFramesCommand(request) : {executable: 'remotion', args: ['render', request.scenePath, request.output]};
+  if (dryRun) return {status: 'planned', command, cwd};
+  return runCommand(command.executable, command.args, cwd);
+}
+
+function runCommand(executable, args, cwd) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(executable, args, {cwd, shell: false});
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => { stdout += chunk; });
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('close', (code) => resolve({status: code === 0 ? 'complete' : 'failed', code, stdout, stderr}));
+  });
+}
+
 export class RenderQueue {
   #jobs = new Map();
 
@@ -64,6 +83,16 @@ export class RenderQueue {
     const next = { ...current, ...patch, status, progress, updatedAt: new Date().toISOString() };
     this.#jobs.set(id, next);
     return { ...next };
+  }
+
+  async run(id, executor) {
+    const current = this.transition(id, 'running');
+    try {
+      const result = await executor(current);
+      return this.transition(id, result.status === 'complete' ? 'complete' : 'failed', {progress: result.status === 'complete' ? 1 : current.progress, ...(result.output ? {output: result.output} : {}), ...(result.error ? {error: result.error} : {})});
+    } catch (error) {
+      return this.transition(id, 'failed', {error: error.message});
+    }
   }
 }
 

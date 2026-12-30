@@ -147,6 +147,8 @@ The MCP adapter now lives in `packages/mcp-adapter` and only translates tool cal
 
 Media and batch foundations are now present: `packages/media-registry` normalizes local assets and SRT captions, while `packages/render-service` can create and expand versioned batch manifests.
 
+The render queue now has an explicit runner with dry-run-by-default behavior, argument arrays and shell-disabled process execution for the eventual local renderer.
+
 ### Milestone C — Remotion parity
 
 - Remotion driver;
