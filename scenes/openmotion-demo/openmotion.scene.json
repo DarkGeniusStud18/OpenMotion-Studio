@@ -1,0 +1,16 @@
+{
+  "id": "openmotion-demo",
+  "name": "OpenMotion Demo",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "durationInFrames": 300,
+  "layers": [
+    { "id": "scene", "name": "Scene / main", "type": "composition", "startFrame": 0, "durationInFrames": 300 },
+    { "id": "orb", "name": "Orb / hero-glow", "type": "shape", "startFrame": 0, "durationInFrames": 180 },
+    { "id": "eyebrow", "name": "Text / eyebrow", "type": "text", "startFrame": 0, "durationInFrames": 90 },
+    { "id": "title", "name": "Text / title", "type": "text", "startFrame": 12, "durationInFrames": 180 },
+    { "id": "subtitle", "name": "Text / subtitle", "type": "text", "startFrame": 50, "durationInFrames": 220 },
+    { "id": "progress", "name": "UI / progress-line", "type": "shape", "startFrame": 0, "durationInFrames": 300 }
+  ]
+}

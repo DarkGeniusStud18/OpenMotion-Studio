@@ -30,7 +30,7 @@ The current vertical slice includes:
 - a sample 1920×1080 scene;
 - Remotion composition dependencies and a separate Remotion test composition.
 
-Not shipped yet: AST rewriting, audio graph, Remotion driver, MCP server, collaborative workspaces, distributed rendering and Enterprise services.
+Not shipped yet: AST rewriting, audio graph, Remotion driver, MCP server, collaborative workspaces, distributed rendering and Enterprise services. The HyperFrames adapter is now separated into `packages/hyperframes-driver`; its render/capture methods remain explicit service boundaries until the local render service is implemented.
 
 ## Product foundation
 

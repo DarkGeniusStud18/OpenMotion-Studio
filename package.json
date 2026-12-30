@@ -6,7 +6,8 @@
   "main": "src/index.jsx",
   "scripts": {
     "test:core": "node --test packages/core/test/core.test.mjs",
-    "check": "npm run test:core && npm run studio:build",
+    "test:drivers": "node --test packages/hyperframes-driver/test/driver.test.mjs",
+    "check": "npm run test:core && npm run test:drivers && npm run studio:build",
     "studio": "vite --config studio/vite.config.mjs",
     "preview": "npm run studio",
     "studio:build": "vite build --config studio/vite.config.mjs",
