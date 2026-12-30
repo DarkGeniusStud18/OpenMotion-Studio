@@ -1,0 +1,10 @@
+export type DriverId = 'hyperframes' | 'remotion' | string;
+export type RenderStatus = 'queued' | 'running' | 'complete' | 'failed' | 'cancelled';
+export interface LayerMetadata { id: string; name: string; type?: string; startFrame?: number; durationInFrames?: number; [key: string]: unknown; }
+export interface SceneMetadata { id: string; name: string; width: number; height: number; fps: number; durationInFrames: number; driver: DriverId; layers: LayerMetadata[]; }
+export interface RenderJob { id: string; status: RenderStatus; progress: number; output?: string; error?: string; }
+export interface MotionDriver { id: DriverId; detect(projectPath: string): Promise<boolean>; load(projectPath: string): Promise<SceneMetadata>; seek(frame: number): Promise<void>; inspect(nodeId?: string): Promise<unknown>; capture(frame: number, options?: Record<string, unknown>): Promise<unknown>; render(options: Record<string, unknown>): Promise<RenderJob>; }
+export class DriverRegistry { register(driver: MotionDriver): this; get(id: DriverId): MotionDriver | undefined; list(): MotionDriver[]; detect(projectPath: string): Promise<MotionDriver[]>; resolve(projectPath: string): Promise<MotionDriver | null>; }
+export function createRenderJob(input?: Partial<RenderJob>): RenderJob;
+export function createSceneMetadata(input: SceneMetadata): Readonly<SceneMetadata>;
+export function detectProject(projectPath: string): Promise<{ path: string; name: string; drivers: string[]; package: Record<string, unknown> | null }>;

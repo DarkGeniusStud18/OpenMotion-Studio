@@ -5,6 +5,8 @@
   "description": "Top-tier video studio powered by Remotion, GSAP and HyperFrames.",
   "main": "src/index.jsx",
   "scripts": {
+    "test:core": "node --test packages/core/test/core.test.mjs",
+    "check": "npm run test:core && npm run studio:build",
     "studio": "vite --config studio/vite.config.mjs",
     "preview": "npm run studio",
     "studio:build": "vite build --config studio/vite.config.mjs",

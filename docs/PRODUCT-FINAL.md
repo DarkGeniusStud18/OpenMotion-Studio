@@ -137,6 +137,8 @@ The Enterprise layer consumes public core interfaces. It does not fork or replac
 - frame capture artifact contract;
 - basic test fixtures for deterministic seeking.
 
+Status: started. The first public package now lives at `packages/core`, with typed contracts, a driver registry, local project detection and validation tests. It is intentionally independent of the Studio UI; the next step is to move the HyperFrames demo behind this contract.
+
 ### Milestone C — Remotion parity
 
 - Remotion driver;

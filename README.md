@@ -32,6 +32,10 @@ The current vertical slice includes:
 
 Not shipped yet: AST rewriting, audio graph, Remotion driver, MCP server, collaborative workspaces, distributed rendering and Enterprise services.
 
+## Product foundation
+
+The first Core SDK slice is available in [`packages/core`](packages/core). It defines the public `MotionDriver` contract, driver registry, local project detection and validated scene/render job records. The Studio UI will consume this package as the HyperFrames and Remotion adapters are extracted from the demo implementation.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.
