@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { DriverRegistry, MotionDriver, applySafePropsPatch, createOverridesDocument, createRenderJob, createSceneMetadata, detectProject, mergeSceneOverrides } from '../src/index.mjs';
+import { DriverRegistry, MotionDriver, applySafePropsPatch, createArtifact, createOverridesDocument, createRenderJob, createSceneMetadata, detectProject, mergeSceneOverrides } from '../src/index.mjs';
 
 test('detectProject identifies HyperFrames from its config', async () => {
   const root = await mkdtemp(join(tmpdir(), 'openmotion-hyperframes-'));
@@ -51,4 +51,9 @@ test('overrides merge into a scene without replacing source metadata', () => {
   const merged = mergeSceneOverrides(scene, document);
   assert.deepEqual(merged.layers[0].props, { x: 112, opacity: 0.8 });
   assert.equal(merged.layers[0].name, 'Title');
+});
+
+test('artifact contract validates planned frame captures', () => {
+  assert.deepEqual(createArtifact({id: 'frame-10', kind: 'frame', frame: 10, path: 'out/frame-10.png'}), {id: 'frame-10', kind: 'frame', format: 'png', frame: 10, path: 'out/frame-10.png', status: 'planned'});
+  assert.throws(() => createArtifact({kind: 'frame', frame: -1}), /non-negative/);
 });

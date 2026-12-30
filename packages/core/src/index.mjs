@@ -4,6 +4,7 @@ import { basename, join, resolve } from 'node:path';
 
 export const DRIVER_IDS = Object.freeze({ HYPERFRAMES: 'hyperframes', REMOTION: 'remotion' });
 export const RENDER_STATUSES = Object.freeze(['queued', 'running', 'complete', 'failed', 'cancelled']);
+export const ARTIFACT_KINDS = Object.freeze(['frame', 'render']);
 
 export class MotionDriver {
   constructor(id) { this.id = id; }
@@ -42,6 +43,12 @@ export function createRenderJob(input = {}) {
   const status = input.status ?? 'queued';
   if (!RENDER_STATUSES.includes(status)) throw new Error(`Unknown render status: ${status}`);
   return { id: input.id ?? `render-${Date.now()}`, status, progress: clampProgress(input.progress ?? 0), ...(input.output ? { output: input.output } : {}), ...(input.error ? { error: input.error } : {}) };
+}
+
+export function createArtifact(input = {}) {
+  if (!ARTIFACT_KINDS.includes(input.kind)) throw new Error(`Unknown artifact kind: ${input.kind}`);
+  if (!Number.isInteger(input.frame) || input.frame < 0) throw new TypeError('Artifact frame must be a non-negative integer');
+  return Object.freeze({id: input.id ?? `artifact-${Date.now()}`, kind: input.kind, format: input.format ?? 'png', frame: input.frame, path: input.path ?? null, status: input.status ?? 'planned'});
 }
 
 export function createSceneMetadata(input) {

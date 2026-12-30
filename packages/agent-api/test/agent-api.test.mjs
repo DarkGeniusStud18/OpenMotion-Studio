@@ -15,3 +15,10 @@ test('agent API inspects a scene and queues a render', async () => {
   const job = api.enqueueRender({driver: 'hyperframes', scenePath: 'scenes/openmotion-demo'});
   assert.equal(api.getRender(job.id).status, 'queued');
 });
+
+test('agent API plans a frame capture through the selected driver', async () => {
+  const api = createAgentApi({root: process.cwd()});
+  const capture = await api.capture('scenes/openmotion-demo', 42, {format: 'png'});
+  assert.equal(capture.frame, 42);
+  assert.equal(capture.status, 'capture-service-required');
+});

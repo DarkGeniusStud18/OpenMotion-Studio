@@ -14,6 +14,8 @@ test('local HTTP API serves health, inspect and render routes', async () => {
   assert.equal(inspection.inspection.layer.id, 'title');
   const render = await fetch(`${base}/renders`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({driver: 'hyperframes', scenePath: 'scenes/openmotion-demo'})}).then((response) => response.json());
   assert.equal(render.status, 'queued');
+  const capture = await fetch(`${base}/captures`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({project: 'scenes/openmotion-demo', frame: 42, format: 'png'})}).then((response) => response.json());
+  assert.equal(capture.frame, 42);
   const renders = await fetch(`${base}/renders`).then((response) => response.json());
   assert.equal(renders.renders.length, 1);
   await new Promise((resolve) => server.close(resolve));
