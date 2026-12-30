@@ -14,8 +14,8 @@ export class HyperFramesDriver extends MotionDriver {
   }
 
   async load(projectPath) {
-    const root = resolve(projectPath);
-    const manifest = JSON.parse(await readFile(join(root, MANIFEST), 'utf8'));
+    this.projectPath = resolve(projectPath);
+    const manifest = JSON.parse(await readFile(join(this.projectPath, MANIFEST), 'utf8'));
     return createSceneMetadata({ ...manifest, driver: 'hyperframes' });
   }
 
@@ -25,7 +25,9 @@ export class HyperFramesDriver extends MotionDriver {
   }
 
   async inspect(nodeId) {
-    return { nodeId: nodeId ?? null, source: 'hyperframes', status: 'preview-inspection-required' };
+    const scene = await this.load(this.projectPath);
+    const layer = nodeId ? scene.layers.find((item) => item.id === nodeId) : null;
+    return { driver: this.id, nodeId: nodeId ?? null, layer: layer ?? null, layers: nodeId ? undefined : scene.layers, source: `${this.projectPath}/index.html`, inspectedAt: new Date().toISOString() };
   }
 
   async capture(frame, options = {}) {
@@ -35,6 +37,7 @@ export class HyperFramesDriver extends MotionDriver {
   async render(options = {}) {
     return { id: options.id ?? `hyperframes-${Date.now()}`, status: 'queued', progress: 0, driver: this.id, options };
   }
+
 }
 
 async function fileExists(filePath) {

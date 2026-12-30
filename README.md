@@ -40,6 +40,8 @@ The local Render Center foundation is in [`packages/render-service`](packages/re
 
 Built-in drivers are composed by [`packages/drivers`](packages/drivers). You can inspect a local project with `npm run detect -- scenes/openmotion-demo` or `npm run detect -- .`.
 
+Composition inspection is available from the same boundary: `npm run inspect -- scenes/openmotion-demo title`. It returns the normalized project, selected layer, timing and source file without launching a browser.
+
 ## Quick start
 
 Requirements: Node.js 22+, FFmpeg and a Chromium-compatible browser for rendering.

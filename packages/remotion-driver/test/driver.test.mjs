@@ -16,6 +16,7 @@ test('detects and loads a Remotion project manifest', async () => {
   const driver = new RemotionDriver();
   assert.equal(await driver.detect(root), true);
   assert.deepEqual(await driver.load(root), { ...manifest, driver: 'remotion' });
+  assert.equal((await driver.inspect('title')).layer.type, 'text');
   await rm(root, { recursive: true, force: true });
 });
 

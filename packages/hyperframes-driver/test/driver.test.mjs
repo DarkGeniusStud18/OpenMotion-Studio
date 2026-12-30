@@ -14,6 +14,9 @@ test('loads a normalized HyperFrames scene manifest', async () => {
   const driver = new HyperFramesDriver();
   assert.equal(await driver.detect(root), true);
   assert.deepEqual(await driver.load(root), { ...manifest, driver: 'hyperframes' });
+  const inspection = await driver.inspect('title');
+  assert.equal(inspection.layer.name, 'Title');
+  assert.equal(inspection.source.endsWith('/index.html'), true);
   await rm(root, { recursive: true, force: true });
 });
 
